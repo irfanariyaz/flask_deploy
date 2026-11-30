@@ -10,18 +10,16 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from flask_bootstrap import Bootstrap5
 from sqlalchemy import Integer, String, ForeignKey, Text
 
-import smtplib
 from flask_login import UserMixin, login_user, LoginManager, login_required, current_user, logout_user
 from werkzeug.security import check_password_hash
-from wtforms.fields.simple import StringField,SubmitField
-from wtforms.validators import DataRequired
 from forms import Form, LoginForm, RegisterForm, CommentForm
 from dotenv import load_dotenv
 load_dotenv()
+import resend
 
+resend.api_key = os.environ.get('RESEND_API_KEY')
 mail=os.environ.get('mail')
-password=os.environ.get('password')
-
+to_addrs=os.environ.get('to_addrs')
 
 
 API_URL = "https://api.npoint.io/9f6792b036a57c233116"
@@ -118,22 +116,19 @@ def contact_page():
         message = request.form["message"]
         # Properly formatted email with headers
         email_message = (
-            f"Subject: New Contact Form Submission\n\n"
-            # f"To: maryamkumble@gmail.com\n"
-            # f"Reply-To: {email}\n\n"  # Double newline separates headers from body
             f"Name: {name}\n"
             f"Email: {email}\n"
             f"Phone: {phone}\n"
             f"Message:{message}"
         )
-        with smtplib.SMTP("smtp.gmail.com",port=587) as connection:
-            connection.starttls()
 
-            connection.login(user=mail, password=password)
-            connection.sendmail(
-                from_addr=mail,to_addrs=os.environ.get('to_addrs'),
-                msg=email_message
-            )
+
+        resend.Emails.send({
+            "from": mail,
+            "to": to_addrs,
+            "subject": " New Contact Form Submission",
+            "text": email_message,
+        })
         return render_template("contact.html", title="Successfully sent your message")
 
     else:

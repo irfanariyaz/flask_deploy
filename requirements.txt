@@ -11,3 +11,4 @@ gunicorn==25.1.0
 psycopg[binary]==3.3.3
 bleach==6.4.0
 python-dotenv==1.2.4
+resend
