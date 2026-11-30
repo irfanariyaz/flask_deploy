@@ -16,9 +16,12 @@ from werkzeug.security import check_password_hash
 from wtforms.fields.simple import StringField,SubmitField
 from wtforms.validators import DataRequired
 from forms import Form, LoginForm, RegisterForm, CommentForm
+from dotenv import load_dotenv
+load_dotenv()
 
 mail=os.environ.get('mail')
 password=os.environ.get('password')
+
 
 
 API_URL = "https://api.npoint.io/9f6792b036a57c233116"
@@ -100,7 +103,6 @@ with app.app_context():
 @app.route('/')
 def get_all_posts():
     all_posts = Blog.query.all()
-    print(all_posts)
     return render_template("index.html", posts=all_posts)
 
 @app.route('/about')
@@ -114,7 +116,6 @@ def contact_page():
         email = request.form["email"]
         phone = request.form["phone"]
         message = request.form["message"]
-        print(name,message,email,phone)
         # Properly formatted email with headers
         email_message = (
             f"Subject: New Contact Form Submission\n\n"
@@ -127,9 +128,10 @@ def contact_page():
         )
         with smtplib.SMTP("smtp.gmail.com",port=587) as connection:
             connection.starttls()
+
             connection.login(user=mail, password=password)
             connection.sendmail(
-                from_addr=mail,to_addrs="maryamkumble@gmail.com",
+                from_addr=mail,to_addrs=os.environ.get('to_addrs'),
                 msg=email_message
             )
         return render_template("contact.html", title="Successfully sent your message")
