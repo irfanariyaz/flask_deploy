@@ -6,11 +6,10 @@ import werkzeug
 from flask import Flask, render_template, request, redirect, url_for, flash, abort
 from flask_ckeditor import CKEditor, CKEditorField
 from flask_sqlalchemy import SQLAlchemy
-from flask_wtf import FlaskForm
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from flask_bootstrap import Bootstrap5
 from sqlalchemy import Integer, String, ForeignKey, Text
-import requests
+
 import smtplib
 from flask_login import UserMixin, login_user, LoginManager, login_required, current_user, logout_user
 from werkzeug.security import check_password_hash
